@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_feature-tqdm-day_aware_formatting-api_contract-c19079ff_claude-sonnet-4.6_yihkr3tq/repo  (read & edit files here)
+- Docker container: bugbash-f8577a22  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Elapsed time display changed for long-running jobs
+
+Hi, I recently upgraded tqdm to the latest version and noticed something weird with the progress bar on a job that usually takes about 3 days to finish.
+
+Previously the elapsed and remaining time would show something like `66:08:33` (meaning 66 hours, 8 minutes, 33 seconds). Now it's showing `2d 18:08:33` instead. I'm not sure if this is intentional but it broke my log parsing pipeline — I have a script that scrapes the progress bar output and extracts the elapsed time, and it expects the `HH:MM:SS` format. With this new format containing a `d` prefix, my regex no longer matches and I'm getting empty values in my monitoring dashboard.
+
+I'm running a big data processing job on a Linux server (Ubuntu 22.04, Python 3.10). The job uses tqdm to show progress while iterating over a large dataset. It usually takes about 60-70 hours total.
+
+I wonder if maybe some dependency update changed how time deltas are formatted? Or maybe there's a new locale setting interfering? I haven't changed anything else on the machine.
+
+Is there a way to get the old format back? My monitoring system depends on the time always being in `H:MM:SS` or `HH:MM:SS` format. Having a days prefix randomly appear after 24 hours is really inconvenient for automated parsing.
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f8577a22 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-day_aware_formatting-api_contract-c19079ff_claude-sonnet-4.6_yihkr3tq/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f8577a22 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_interval -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-day_aware_formatting-api_contract-c19079ff_claude-sonnet-4.6_yihkr3tq/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-day_aware_formatting-api_contract-c19079ff_claude-sonnet-4.6_yihkr3tq/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f8577a22 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_interval -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-day_aware_formatting-api_contract-c19079ff_claude-sonnet-4.6_yihkr3tq/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
